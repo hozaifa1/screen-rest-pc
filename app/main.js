@@ -1,6 +1,6 @@
 import {
   app, nativeTheme, BrowserWindow, Menu, ipcMain,
-  screen, shell, dialog, globalShortcut, Tray,
+  shell, dialog, globalShortcut, Tray,
   powerMonitor
 } from 'electron'
 import { EventEmitter } from 'node:events'
@@ -27,7 +27,9 @@ import defaultSettings from './utils/defaultSettings.js'
 import StatusMessages from './utils/statusMessages.js'
 import DisplayManager from './utils/displayManager.js'
 import { getNextMessage, getNextThemeColor } from './utils/messageSelector.js'
+import startPrayerReminders from './prayerReminder.js'
 
+let prayerReminders = null
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
@@ -289,6 +291,11 @@ async function initialize (isAppStart = true) {
   nativeTheme.themeSource = settings.get('themeSource')
 
   startPowerMonitoring()
+  if (!prayerReminders) {
+    try {
+      prayerReminders = startPrayerReminders({ settings, log, windowIconPath, dirname: __dirname, onChange: () => updateTray() })
+    } catch (e) { log.error('ScreenRest: prayer reminders failed to start', e) }
+  }
   if (preferencesWin) {
     preferencesWin.webContents.send('renderSettings', settings.store)
   }
@@ -737,20 +744,19 @@ function createPreferencesWindow () {
     return
   }
   const modalPath = 'file://' + join(__dirname, '/preferences.html')
-  const maxHeight = screen
-    .getDisplayNearestPoint(screen.getCursorScreenPoint())
-    .workAreaSize.height * 0.9
   preferencesWin = new BrowserWindow({
     autoHideMenuBar: true,
     show: false,
     backgroundThrottling: false,
     icon: windowIconPath(),
-    width: 600,
-    height: 530,
-    maxHeight: Math.round(maxHeight),
-    x: displayManager.getDisplayX(-1, 600),
-    y: displayManager.getDisplayY(-1, 530),
-    backgroundColor: '#F5F7F6',
+    width: 440,
+    height: 640,
+    resizable: false,
+    maximizable: false,
+    title: 'ScreenRest',
+    x: displayManager.getDisplayX(-1, 440),
+    y: displayManager.getDisplayY(-1, 640),
+    backgroundColor: '#0b1320',
     webPreferences: {
       preload: join(__dirname, './preferences-preload.mjs'),
       sandbox: false
@@ -810,6 +816,16 @@ function updateTray () {
 
 function getTrayMenuTemplate () {
   const trayMenu = []
+
+  if (prayerReminders && settings.get('prayerReminderEnabled')) {
+    const n = prayerReminders.next()
+    if (n) {
+      const h = Math.floor(n.jamaat / 60) % 24
+      trayMenu.push({ label: `${n.name} Jamaat ${h % 12 || 12}:${String(n.jamaat % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, enabled: false })
+    }
+    trayMenu.push({ label: 'Preview prayer reminder', click: () => prayerReminders.preview() })
+    trayMenu.push({ type: 'separator' })
+  }
 
   const statusMessage = new StatusMessages({
     breakPlanner,

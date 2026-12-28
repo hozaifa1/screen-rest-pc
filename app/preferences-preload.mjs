@@ -1,3 +1,4 @@
+import { contextBridge, ipcRenderer } from 'electron'
 import {
   exposeElectronApi,
   exposeGlobal,
@@ -15,3 +16,10 @@ exposeRuntime()
 exposeSettings()
 exposeScreenRest()
 exposeUtils()
+
+contextBridge.exposeInMainWorld('prayerCfg', {
+  pickAudio: () => ipcRenderer.invoke('prayer-pick-audio'),
+  preview: () => ipcRenderer.invoke('prayer-preview'),
+  today: () => ipcRenderer.invoke('prayer-today'),
+  ayat: () => ipcRenderer.invoke('prayer-ayat')
+})

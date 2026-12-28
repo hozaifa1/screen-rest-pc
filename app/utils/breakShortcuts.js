@@ -73,7 +73,7 @@ function setupBreak ({ name, shortcutText, settings, log, globalShortcut, breakP
 function registerBreakShortcuts ({ settings, log, globalShortcut, breakPlanner, functions }) {
   for (const name of Object.keys(shortcuts)) {
     const shortcutText = settings.get(name)
-    if (shortcutText === '') continue
+    if (!shortcutText) continue
 
     setupBreak({
       name,

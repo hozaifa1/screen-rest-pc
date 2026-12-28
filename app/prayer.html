@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' file: https:; font-src 'self'">
+    <title>ScreenRest</title>
+    <link rel="stylesheet" type="text/css" href="css/normalize.css">
+    <link rel="stylesheet" type="text/css" href="css/commons.css">
+    <link rel="stylesheet" type="text/css" href="css/prayer.css">
+  </head>
+  <body>
+    <main class="cover">
+      <svg class="arch" viewBox="0 0 200 260" aria-hidden="true">
+        <path class="arch-outer" d="M20 250 V120 C20 60 62 22 100 8 C138 22 180 60 180 120 V250" />
+        <path class="arch-inner" d="M48 250 V128 C48 86 74 56 100 44 C126 56 152 86 152 128 V250" />
+        <circle class="lamp" cx="100" cy="92" r="5" />
+        <path class="lamp-line" d="M100 44 V86" />
+      </svg>
+      <h1 id="name"></h1>
+      <p id="ayah" dir="auto"></p>
+      <p id="ref"></p>
+      <div class="foot">
+        <button id="dismiss" type="button" class="hidden" aria-label="Dismiss">
+          <span class="fill" aria-hidden="true"></span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <svg class="ico lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+          <span class="lbl" id="lbl"></span>
+        </button>
+      </div>
+    </main>
+    <audio id="audio" preload="auto"></audio>
+  </body>
+  <script defer src="./prayer-renderer.js"></script>
+</html>

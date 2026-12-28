@@ -1,0 +1,89 @@
+:root {
+  --night: #0b1320;
+  --deep: #101b2d;
+  --gold: #d8b46a;
+  --ink: #f1ead9;
+  --soft: #b9ae96;
+  --line: rgba(216, 180, 106, 0.28);
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink); overflow: hidden; user-select: none; cursor: default; }
+::selection { background: transparent; }
+body {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 38%, #18273f 0%, rgba(24, 39, 63, 0) 70%),
+    var(--night);
+}
+.cover {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 6vh 8vw 18vh;
+  box-sizing: border-box;
+}
+.arch { width: clamp(110px, 13vh, 170px); height: auto; margin-bottom: 4.5vh; overflow: visible; }
+.arch path { fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; }
+.arch-outer { stroke-width: 2.2; stroke-dasharray: 720; stroke-dashoffset: 720; }
+.arch-inner { stroke-width: 1.2; opacity: 0.55; stroke-dasharray: 560; stroke-dashoffset: 560; }
+.lamp-line { stroke-width: 1; opacity: 0.5; }
+.lamp { fill: var(--gold); opacity: 0; filter: drop-shadow(0 2px 10px rgba(216, 180, 106, 0.55)); }
+h1 {
+  font: 400 clamp(52px, 9vh, 96px)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+  margin: 0 0 4vh;
+  color: var(--ink);
+  opacity: 0;
+}
+#ayah {
+  font: 400 clamp(20px, 2.9vh, 30px)/1.55 Georgia, 'Times New Roman', serif;
+  max-width: 34em;
+  margin: 0 auto;
+  color: var(--ink);
+  text-wrap: balance;
+  opacity: 0;
+}
+#ref {
+  font: 400 14px/1 'Noto Sans Regular', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  margin: 2.6vh 0 0;
+  opacity: 0;
+}
+.foot { position: fixed; left: 0; right: 0; bottom: 8vh; display: flex; justify-content: center; }
+#dismiss {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-width: 168px; height: 56px; padding: 0 28px; justify-content: center;
+  border-radius: 28px; border: 1px solid var(--line); background: rgba(16, 27, 45, 0.7);
+  color: var(--ink); font: 400 17px 'Noto Sans Regular', system-ui, sans-serif;
+  cursor: pointer; opacity: 0; transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+#dismiss:hover:not(:disabled) { border-color: var(--gold); }
+#dismiss:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+#dismiss .ico { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; position: relative; }
+#dismiss .lock, #dismiss.locked .ico:not(.lock) { display: none; }
+#dismiss.locked .lock { display: block; stroke: var(--soft); }
+#dismiss.locked { cursor: default; color: var(--soft); }
+#dismiss .lbl { position: relative; }
+#dismiss .fill { position: absolute; inset: 0; background: rgba(216, 180, 106, 0.16); transform: scaleX(0); transform-origin: left center; }
+#dismiss.locked.opening .fill { transform: scaleX(1); transition: transform var(--wait) linear; background: rgba(216, 180, 106, 0.08); }
+#dismiss.holding .fill { transform: scaleX(1); transition: transform 1000ms linear; }
+#dismiss.done { border-color: var(--gold); }
+.hidden { display: none !important; }
+
+/* One authored moment: the arch draws itself, the lamp lights, then the words settle in. */
+body.in .arch-outer { animation: draw 2400ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+body.in .arch-inner { animation: draw 2400ms cubic-bezier(0.16, 1, 0.3, 1) 300ms forwards; }
+body.in .lamp { animation: glow 1400ms ease-out 1500ms forwards; }
+body.in h1 { animation: rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) 700ms forwards; }
+body.in #ayah { animation: rise 1400ms cubic-bezier(0.16, 1, 0.3, 1) 1300ms forwards; }
+body.in #ref, body.in #dismiss { animation: fade 1000ms ease-out 2200ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes glow { to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fade { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  body.in * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}

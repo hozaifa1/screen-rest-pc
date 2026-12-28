@@ -1,7 +1,9 @@
 import EventEmitter from 'events'
 import log from 'electron-log/main.js'
-import { desktopIdle } from 'node-desktop-idle-v2'
 import { powerMonitor } from 'electron'
+// Optional: Electron's powerMonitor covers idle time on its own; this native helper is only a fallback.
+let desktopIdle = null
+try { desktopIdle = (await import('node-desktop-idle-v2')).desktopIdle } catch (_) { desktopIdle = null }
 
 class NaturalBreaksManager extends EventEmitter {
   constructor (settings) {
@@ -18,7 +20,7 @@ class NaturalBreaksManager extends EventEmitter {
 
   start () {
     this.usingNaturalBreaks = true
-    desktopIdle.startMonitoring()
+    if (desktopIdle) desktopIdle.startMonitoring()
     this._checkIdleTime()
     log.info('ScreenRest: starting Idle time monitoring')
   }
@@ -29,13 +31,13 @@ class NaturalBreaksManager extends EventEmitter {
     this.isSchedulerCleared = false
     clearTimeout(this.timer)
     this.timer = null
-    desktopIdle.stopMonitoring()
+    if (desktopIdle) desktopIdle.stopMonitoring()
     log.info('ScreenRest: stopping Idle time monitoring')
   }
 
   get idleTime () {
     if (this.usingNaturalBreaks) {
-      return (powerMonitor.getSystemIdleTime() || desktopIdle.getIdleTime()) * 1000
+      return (powerMonitor.getSystemIdleTime() || (desktopIdle ? desktopIdle.getIdleTime() : 0)) * 1000
     } else {
       return 0
     }
